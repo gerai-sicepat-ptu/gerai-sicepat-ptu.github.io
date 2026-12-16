@@ -1,6 +1,6 @@
 # Cari SiCepat terdekat di Jakarta
 
-Website: https://glennpandapotan-bit.github.io/sicepat-terdekat/
+Website: https://gerai-sicepat-ptu.github.io/
 
 Peta, pencarian alamat dan rute memakai OpenStreetMap (Leaflet, Nominatim, OSRM).
 
