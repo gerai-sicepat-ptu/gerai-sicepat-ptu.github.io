@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cari SiCepat terdekat di Jakarta</title>
+<meta name="description" content="Cari gerai SiCepat terdekat dari lokasi Anda di Jakarta.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0b5563,#08323b);--bg:light-dark(#fff,#0d1f24);--ink:light-dark(#10262b,#e8f1f2);--mute:light-dark(#4c6268,#a3b8bd);--line:light-dark(#d3dee0,#2a4047);--hot:#ffcf33;--act:light-dark(#0b5563,#7fd3e0);--onact:light-dark(#fff,#08262d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}a{color:var(--act)}
+.w{max-width:1200px;margin:auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--sea);color:#fff;padding:28px 0 24px}
+.top .w{display:grid;gap:20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.top p{margin-top:10px;max-width:56ch;color:#d5e8eb}
+.pick{display:grid;gap:8px;align-content:end}
+.pick label{font-weight:600}
+select{width:100%;min-height:52px;padding:0 14px;font:600 17px "Plus Jakarta Sans",sans-serif;border:0;border-radius:10px;background:#fff;color:#10262b;color-scheme:light}
+.gps{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border-radius:10px;background:var(--hot);color:#2b2200;font-weight:800;text-decoration:none;text-align:center}
+.pick small{font-size:14px;color:#d5e8eb}
+@media(min-width:760px){.top .w{grid-template-columns:1.3fr 1fr;gap:40px}}
+</style>
+<header class="top"><div class="w">
+<div><h1>Cari SiCepat terdekat di Jakarta</h1>
+<p>Pilih kecamatan Anda atau ketuk peta. Gerai terdekat langsung muncul, lengkap dengan tombol untuk melihat jarak dari lokasi Anda.</p></div>
+<div class="pick"><label for="kec">Saya di kecamatan</label><select id="kec"><option value="">Pilih kecamatan</option></select>
+<button class="gps" id="gps" type="button">Pakai lokasi saya</button>
+<small id="msg" role="status">Lokasi Anda hanya dipakai di HP ini dan tidak disimpan.</small></div>
+</div></header>
+<style>
+.main{display:grid;background:linear-gradient(var(--sea),var(--sea)) top/100% 100% no-repeat}
+.map{padding:0 8px 16px;color:#fff}
+svg{display:block;width:100%;max-width:640px;margin:auto;height:auto;font-family:inherit}
+.c{stroke:#0b3a44;stroke-width:2.5;cursor:pointer;transition:opacity .15s}
+.c:hover{opacity:.8}.c.on{fill:var(--hot)!important}
+.n{font-weight:800;font-size:30px;fill:#10262b;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.k{font-weight:600;font-size:38px;fill:#fff}
+.map p{font-size:14px;text-align:center;color:#d5e8eb;max-width:60ch;margin:auto}
+.res{background:var(--bg);padding:24px 16px 40px}
+h2{font-size:26px;line-height:1.15;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin-top:6px}
+h3{font-size:18px;margin-top:26px}
+ul{list-style:none;padding:0}
+li{display:grid;gap:4px;padding:16px 0;border-bottom:1px solid var(--line)}
+li b{font-size:17px;line-height:1.3}
+li span{font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+li em{font-style:normal;font-weight:600;font-size:14px}
+li div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+li a,button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;font:600 15px "Plus Jakarta Sans",sans-serif;text-decoration:none;border:1.5px solid var(--act);color:var(--act);background:none;cursor:pointer}
+li a.go{background:var(--act);color:var(--onact)}
+#all{margin-top:20px}button.gps{justify-content:center;border:0;background:var(--hot);color:#2b2200;font-size:16px;font-weight:800;min-height:52px}button.gps:disabled{opacity:.7}iframe{width:100%;height:300px;border:0;border-radius:10px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:14px;color:var(--mute)}
+footer p{max-width:80ch}footer p+p{margin-top:6px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.map{position:sticky;top:0;align-self:start;padding:8px 24px 24px}.res{padding:32px max(24px,calc((100vw - 1200px)/2)) 56px 36px;min-height:640px}}
+</style>
+<main class="main">
+<section class="map" aria-label="Peta kecamatan"><svg id="map" viewBox="0 0 1000 1000" role="group" aria-label="Peta skematis 42 kecamatan di Jakarta"></svg>
+<p>Angka menunjukkan jumlah gerai per kecamatan. Peta ini skematis, jadi batas wilayahnya hanya perkiraan.</p></section>
+<section class="res" id="res" aria-live="polite"></section>
+</main>
+<footer><div class="w"><p>Daftar gerai awalnya dari Google Maps (16 Desember 2026) dan dikelola oleh pemilik halaman. Cek jam buka di Google Maps sebelum berangkat, karena gerai bisa pindah atau tutup.</p><p>Halaman ini bukan situs resmi SiCepat. Kepulauan Seribu belum tercakup.</p></div></footer>
+<script>{
+// Daftar cadangan, dipakai hanya jika Google Sheet tidak bisa dibuka
+let G=[["Sicepat Point (Opa Cengkareng Barat)", "Jl. Sakura Raya Jl. Sumur Bor No.18, RT.7/RW.12, Kalideres", "Cengkareng", "ChIJHQVT6zr5aS4RMjCpoJqQPpc"],
+["SiCepat Ekspres Jakbar Cengkareng 1", "Jl. KH. Ahmad Dahlan No.88, RT.004/RW.3, Duri Kosambi", "Cengkareng", "ChIJ9-Cxopz5aS4RsbZVEHQRmCc"],
+["SiCepat Ekspres Jakbar Cengkareng 3", "Pergudangan Prima 2 Kav. 7 No. 5, Jl. Daan Mogot KM. 11 No.8, RT.8/RW.2, Rawa Buaya", "Cengkareng", "ChIJqQ023Lf3aS4RjHVWc0qggiQ"],
+["SiCepat Ekspres Jakbar Cengkareng 3", "Jl. Pesing Poglar No.111, RT.4/RW.2, Kedaung Kali Angke", "Cengkareng", "ChIJZYvNUcv3aS4RxK_I9RD3LOA"],
+["SiCepat Ekspres Kebon Jeruk", "Jl. Kemanggisan Utama Raya No.7, RT.2/RW.7, Kemanggisan", "Palmerah", "ChIJr6IgkCT3aS4RQug51HzoXgo"],
+["SiCepat Ekspres Jakbar Tambora 1", "Jl. Tiang Bendera 5 No.6, RT.6/RW.3, Roa Malaka", "Tambora", "ChIJpS11HxUdai4RNUReIdDNKTI"],
+["SiCepat Ekspres Jakbar Tambora 2", "Jl. Prof. Dr. Latumeten Gg. Rahayu II No.2, RT.5/RW.6, Angke", "Tambora", "ChIJjVhspMT3aS4R1vwgBlPFkMg"],
+["Sicepat Point (Glodok)", "Jl. Tambora Raya No.149, RT.1/RW.4, Tambora", "Tambora", "ChIJHzn09OL3aS4RI914iXCaSDY"],
+["SiCepat Point TSS", "Jl. Duri (Tss Raya) No.98, RT.1/RW.4, Duri Sel.", "Tambora", "ChIJb7DfpeT3aS4Rn3T7FSoW40A"],
+["Sicepat Point (Oma Grogol Petamburan 2)", "Ruko Season City, Blok E No.12, RT.10/RW.1, Jemb. Besi", "Tambora", "ChIJB6aWuqT3aS4RK41h7w9c3L0"],
+["SiCepat Ekspres Jakpus Gambir", "Jl. Tanah Abang II, RT.1/RW.1, Cideng", "Gambir", "ChIJQ1XSE6_2aS4RTPRHiPAFDvk"],
+["SiCepat Ekspres Jakpus Senen", "Jl. Raden Saleh Raya No.14 i, RT.2/RW.2, Kenari", "Senen", "ChIJpZpEDoD1aS4RnpqxOBQ2LDE"],
+["SiCepat Ekspres Kemayoran", "Jl. Garuda No.28, RT.1/RW.4, Kemayoran", "Kemayoran", "ChIJPWbDYOX1aS4RqSQeLhPuInE"],
+["SiCepat Ekspres Kramat Pulo", "10, Jl. Kembang Sepatu No.45, RT.10/RW.1, Kramat", "Senen", "ChIJtS8HCpn1aS4RktXTbuYTey4"],
+["SiCepat Ekspres Penjaringan", "Jl. Pluit Karang Karya Timur, RT.23/RW.8, Penjaringan", "Penjaringan", "ChIJRWsZSg0dai4R3MFlNxRq8PA"],
+["SiCepat Ekspres Jakut Pademangan", "Gedung Wira, Jl. Ancol Bar. III Blok D1, RT.1/RW.3, Ancol Barat", "Pademangan", "ChIJS-u_l3Ydai4RmqOgqw5rC1c"],
+["SiCepat Ekspres Jakut Penjaringan 2", "Jl. Kapuk Muara Raya No.41a, Pergudangan Kapuk, Gudang No.7, RT.2/RW.3, Kapuk Muara", "Penjaringan", "ChIJqVBilHIdai4RR9XeVLSd5a8"],
+["SiCepat Ekspres Cilincing", "Jl. Akses Marunda No.61, RT.1/RW.3, Semper Tim.", "Cilincing", "ChIJrYk4IWwhai4RkT5dm6FMUxA"],
+["SiCepat Ekspres Jakut Koja", "Jl. Plumpang Semper No.34, RT.3/RW.4, Tugu Sel.", "Koja", "ChIJZ7uifAAhai4Rh11dtQ4AoQY"],
+["SiCepat Ekspres Jakut Tanjung Priok", "Jl. Agung Timur 8 No.17 blok O 3, RT.10/RW.11, Sunter Jaya", "Tanjung Priok", "ChIJbVvdLAD1aS4RBxHxFQix0tU"],
+["SiCepat Ekspres Jakut Kelapa Gading", "Jl. Pegangsaan Dua No.109, RT.6/RW.3, Pegangsaan Dua", "Kelapa Gading", "ChIJl1zlFjiLaS4RKApes_wviI8"],
+["Sicepat Point (Sicepat Point Cilincing)", "Ruko Cilincing Plaza, Jl. Raya Cilincing No.1 Blok A1, RT.1/RW.05, Cilincing", "Cilincing", "ChIJPcX51D0hai4RVmd8gULImUU"],
+["SiCepat Ekspres Jaksel Kebayoran Lama", "Jl. Ciledug Raya No.84, RT.13/RW.6, Cipulir", "Kebayoran Lama", "ChIJhWLmvGbxaS4R2W1R9kMlCI4"],
+["SiCepat Ekspres Jaksel Cilandak 1", "Jl. RS. Fatmawati Raya, RT.1/RW.9, Gandaria Utara", "Cilandak", "ChIJzekR1L3xaS4RaErct-Gxy6Q"],
+["Sicepat Point (Jakarta Selatan)", "Jl. Praja Dalam E No.30, RT.5/RW.5, Kby. Lama Sel.", "Kebayoran Lama", "ChIJh72V8EbxaS4RWwxiCjtXCqY"],
+["SiCepat Ekspres Jaksel Pasar Minggu", "No.11C 3, Jl. Pejaten Barat Raya No.7 1, RT.1/RW.10, Ragunan", "Pasar Minggu", "ChIJcSuoSHHzaS4RTI72cMNu83g"],
+["SiCepat Ekspres Jaksel Pesanggrahan", "Jl. M. Saidi Raya, RT.1/RW.5, Petukangan Sel.", "Pesanggrahan", "ChIJN5ZQpaHxaS4ROsouxTMwAZ0"],
+["SiCepat Ekspres Tebet", "Jl. Tebet Utara Dalam No.22 1, RT.10/RW.1, Tebet Tim.", "Tebet", "ChIJobnsJJPzaS4RRk6Cp44QBKc"],
+["SiCepat Ekspres Jaktim Pulo Gadung", "Jl. Alu-Alu No.17, RT.5/RW.7, Jati", "Pulo Gadung", "ChIJeXINCLD1aS4R0rJpOL6fDM0"],
+["SiCepat Ekspres Jaktim Jatinegara 1", "Jl. Jenderal Basuki Rachmat No.28-11, RT.11/RW.9, Rw. Bunga", "Jatinegara", "ChIJD7wmPuHzaS4RikLzil4zZZE"],
+["SiCepat Ekspres Jaktim Duren Sawit", "Jl. Pahlawan Revolusi No.14-44, RT.6/RW.12, Pd. Bambu", "Duren Sawit", "ChIJOf3PJXfzaS4RlCQhSbJI8zI"],
+["SiCepat Ekspres Jaktim Cakung I", "Jl. Raya Penggilingan No.5, RT.4/RW.11, Penggilingan", "Cakung", "ChIJF9Hds_KLaS4RiIjcHJY_ypk"],
+["SiCepat Ekspres Jaktim Cakung II", "Jl. Cakung Cilincing Raya.Km 1.5, Jl. Komp. Puninar No.18 17 7, RT.17/RW.7, Cakung Bar.", "Cakung", "ChIJk1KG_PiLaS4RsSVydq-O7So"],
+["SiCepat Ekspres Jaktim Kramat Jati", "Jl. Batu Ampar 3, RT.12/RW.3, Batu Ampar", "Kramat Jati", "ChIJtS3wXyfzaS4Ru3qfOVbIwLY"],
+["SiCepat Ekspres Jaktim Ciracas", "Jl. Tanah Merdeka Selatan No.4, RT.5/RW.4, Rambutan", "Ciracas", "ChIJdep2dR_taS4R2tUd2ilv024"],
+["SiCepat Ekspres Jakarta Cipayung", "Jl. Mandor Hasan No.20, RT.5/RW.6, Ceger", "Cipayung", "ChIJ7SURGN7taS4RYhBZndKtiiE"],
+["SiCepat Ekspres Cipayung", "Jl. Setu Cipayung No.4-63, RT.3/RW.3, Setu", "Cipayung", "ChIJYUlZd6WTaS4RyOT15jRFzjM"],
+["SiCepat Point Dewi Sartika", "Jl. Cililitan Kecil I No.15, RT.2/RW.7, Cililitan", "Kramat Jati", "ChIJ1wOFsTvzaS4R3WmRLbuqzDQ"],
+["SiCepat Ekspres Kembangan", "Jl. Raden Saleh No.25 Blok 10, RT.5/RW.1, Meruya Utara", "Kembangan", "ChIJcQ0ljaD3aS4Rv7xjCEa0YJM"],
+["SiCepat Ekspres Jaksel Jagakarsa", "Jl. Moch. Kahfi II No.5, RT.5/RW.4, Ciganjur", "Jagakarsa", "ChIJR3x5HrLvaS4Rk2TVmN4cUwk"],
+["Sicepat Point (Jagakarsa 34)", "Jl. Kelapa Muda No.50, RT.12/RW.3, Jagakarsa", "Jagakarsa", "ChIJmWavquztaS4ROOGdsaPeAao"],
+["SiCepat Ekspres Cempaka Putih", "Jl. Rawasari Sel. No.27, RT.12/RW.9, Rawasari", "Cempaka Putih", "ChIJlZREuIH1aS4RxBoZERiou0E"],
+["SiCepat Ekspres Jaktim Makasar", "Jl. Komodor Halim Perdana Kusuma, RT.3/RW.7, Halim Perdanakusuma", "Makasar", "ChIJkzApJpPzaS4R1hrhbx4qYvU"]];
+const K={
+"Jakarta Barat":["#f7a072",{"Cengkareng":[-6.155,106.735],"Grogol Petamburan":[-6.163,106.784],"Kalideres":[-6.137,106.703],"Kebon Jeruk":[-6.193,106.770],"Kembangan":[-6.191,106.740],"Palmerah":[-6.195,106.793],"Taman Sari":[-6.147,106.820],"Tambora":[-6.148,106.802]}],
+"Jakarta Pusat":["#f4e3b2",{"Cempaka Putih":[-6.181,106.870],"Gambir":[-6.172,106.815],"Johar Baru":[-6.183,106.857],"Kemayoran":[-6.158,106.856],"Menteng":[-6.197,106.834],"Sawah Besar":[-6.154,106.836],"Senen":[-6.180,106.844],"Tanah Abang":[-6.206,106.812]}],
+"Jakarta Selatan":["#9ad1a3",{"Cilandak":[-6.284,106.799],"Jagakarsa":[-6.335,106.823],"Kebayoran Baru":[-6.242,106.800],"Kebayoran Lama":[-6.245,106.777],"Mampang Prapatan":[-6.250,106.821],"Pancoran":[-6.256,106.843],"Pasar Minggu":[-6.287,106.832],"Pesanggrahan":[-6.252,106.757],"Setiabudi":[-6.222,106.827],"Tebet":[-6.231,106.851]}],
+"Jakarta Timur":["#d9a5c7",{"Cakung":[-6.183,106.945],"Cipayung":[-6.324,106.903],"Ciracas":[-6.326,106.878],"Duren Sawit":[-6.232,106.915],"Jatinegara":[-6.228,106.878],"Kramat Jati":[-6.276,106.867],"Makasar":[-6.272,106.893],"Matraman":[-6.204,106.862],"Pasar Rebo":[-6.323,106.855],"Pulo Gadung":[-6.193,106.891]}],
+"Jakarta Utara":["#8cc7e8",{"Cilincing":[-6.122,106.945],"Kelapa Gading":[-6.160,106.906],"Koja":[-6.118,106.909],"Pademangan":[-6.129,106.838],"Penjaringan":[-6.121,106.765],"Tanjung Priok":[-6.131,106.874]}]};
+const O=[[106.686,-6.098],[106.735,-6.1],[106.77,-6.103],[106.8,-6.108],[106.83,-6.118],[106.86,-6.112],[106.885,-6.098],[106.915,-6.104],[106.945,-6.096],[106.97,-6.09],[106.972,-6.13],[106.97,-6.155],[106.972,-6.185],[106.957,-6.2],[106.946,-6.225],[106.945,-6.25],[106.918,-6.256],[106.912,-6.29],[106.922,-6.31],[106.92,-6.35],[106.905,-6.368],[106.888,-6.36],[106.87,-6.352],[106.85,-6.352],[106.835,-6.358],[106.8,-6.362],[106.797,-6.325],[106.78,-6.312],[106.77,-6.28],[106.75,-6.275],[106.738,-6.25],[106.74,-6.225],[106.715,-6.225],[106.718,-6.2],[106.7,-6.185],[106.69,-6.16],[106.686,-6.13]];
+const X=o=>(o-106.68)*3280+15,Y=a=>(-6.07-a)*3300+10;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+const A=[];for(const [kota,[w,o]] of Object.entries(K))for(const [n,p] of Object.entries(o))A.push({n,kota,w,p,x:X(p[1]),y:Y(p[0]),g:G.filter(g=>g[2]===n)});
+const by=Object.fromEntries(A.map(a=>[a.n,a]));
+const km=(a,b)=>{const r=Math.PI/180,x=(b.p[1]-a.p[1])*r*Math.cos(6.2*r),y=(b.p[0]-a.p[0])*r;return 6371*Math.hypot(x,y)};
+const cell=a=>{let P=[[0,0],[1000,0],[1000,1000],[0,1000]];
+ for(const b of A){if(b===a)continue;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,f=p=>(p[0]-mx)*dx+(p[1]-my)*dy,Q=[];
+  P.forEach((p,i)=>{const q=P[(i+1)%P.length],u=f(p),v=f(q);if(u<=0)Q.push(p);if(u*v<0){const t=u/(u-v);Q.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});P=Q}
+ return P.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')};
+const draw=()=>{$('map').innerHTML=`<clipPath id="cp"><polygon points="${O.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/></clipPath><g clip-path="url(#cp)">`+A.map(a=>`<polygon class="c" data-k="${a.n}" points="${cell(a)}" style="fill:${a.w}"><title>${a.n}: ${a.g.length} gerai</title></polygon>`).join('')+'</g>'
++A.filter(a=>a.g.length).map(a=>`<text class="n" x="${a.x}" y="${a.y}">${a.g.length}</text>`).join('')
++[['Utara',130,82,'start'],['Barat',20,490,'start'],['Selatan',60,830,'start'],['Timur',985,820,'end'],['Pusat',520,70,'middle']].map(t=>`<text class="k" x="${t[1]}" y="${t[2]}" text-anchor="${t[3]}">${t[0]}</text>`).join('')
++`<path d="M520 84V${Y(-6.15)}" stroke="#fff" stroke-width="3"/>`};
+draw();
+$('kec').insertAdjacentHTML('beforeend',Object.entries(K).map(([k,[,o]])=>`<optgroup label="${k}">${Object.keys(o).map(n=>`<option>${n}</option>`).join('')}</optgroup>`).join(''));
+const item=(g,t)=>{const q=encodeURIComponent([g[0],g[1],g[2],'Jakarta'].filter(Boolean).join(', ')),id=encodeURIComponent(g[3]);return `<li>${t?`<em>${t}</em>`:''}<b>${esc(g[0])}</b><span>${esc([g[1],g[2]].filter(Boolean).join(', '))}</span><div><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}${id&&`&destination_place_id=${id}`}">Lihat jarak dan rute</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}${id&&`&query_place_id=${id}`}">Buka di Maps</a><button type="button" data-q="${q}" aria-expanded="false">Lihat peta</button></div></li>`};
+const save=v=>{try{localStorage.setItem('kec',v)}catch(e){}};
+let me=null;
+const show=(n,jump)=>{
+ document.querySelectorAll('.c').forEach(c=>c.classList.toggle('on',c.dataset.k===n));$('kec').value=n;if(!me)save(n);
+ if(!n){$('res').innerHTML=`<h2>Semua ${G.length} gerai di Jakarta</h2><p class="sub">Pilih kecamatan untuk mengurutkan dari yang terdekat.</p>`+Object.keys(K).map(k=>`<h3>${k}</h3><ul>${A.filter(a=>a.kota===k).flatMap(a=>a.g).map(g=>item(g)).join('')}</ul>`).join('');return}
+ const a=by[n],L=A.filter(b=>b.g.length).map(b=>[b,km(me||a,b)]).sort((p,q)=>p[1]-q[1]).flatMap(([b,d])=>b.g.map(g=>[g,b===a&&!me?'Di kecamatan Anda':`Kecamatan ${b.n}, sekitar ${Math.max(1,Math.round(d))} km`]));
+ const m=Math.max(5,a.g.length);
+ $('res').innerHTML=`<h2>${me?'Gerai terdekat dari lokasi Anda':a.g.length?`${a.g.length} gerai di ${n}`:`Belum ada gerai di ${n}`}</h2><p class="sub">${me?`Anda berada di sekitar ${n}. Jarak km dihitung dari posisi Anda ke pusat kecamatan gerai.`:(a.g.length?'Disusul gerai di kecamatan sekitar.':'Ini gerai di kecamatan terdekat.')+' Jarak km dihitung antar pusat kecamatan.'} Untuk jarak pasti ke gerai, tekan “Lihat jarak dan rute”.</p><ul>${L.slice(0,m).map(l=>item(...l)).join('')}</ul><button id="all" type="button">Tampilkan semua gerai</button>`;
+ $('all').onclick=()=>{me=null;show('',true)};
+ if(jump&&innerWidth<900)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('kec').onchange=e=>{me=null;show(e.target.value,true)};
+$('map').onclick=e=>{const c=e.target.closest('.c');if(c){me=null;show(c.dataset.k,true)}};
+const msg=t=>{$('msg').textContent=t};
+$('gps').onclick=()=>{
+ if(!navigator.geolocation||!isSecureContext){msg('Lokasi tidak tersedia di browser ini. Silakan pilih kecamatan.');return}
+ $('gps').disabled=true;msg('Mencari lokasi Anda...');
+ navigator.geolocation.getCurrentPosition(r=>{
+  $('gps').disabled=false;const u={p:[r.coords.latitude,r.coords.longitude]};
+  const a=A.map(b=>[b,km(u,b)]).sort((p,q)=>p[1]-q[1])[0];
+  me=u;show(a[0].n,true);
+  msg(a[1]>8?'Sepertinya Anda di luar Jakarta. Ini gerai Jakarta yang paling dekat.':'Lokasi ditemukan.');
+ },e=>{$('gps').disabled=false;msg(e.code===1?'Izin lokasi ditolak. Izinkan lokasi di browser, atau pilih kecamatan.':'Lokasi belum ditemukan. Coba lagi, atau pilih kecamatan.')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+$('res').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const li=b.closest('li'),f=li.querySelector('iframe');
+ if(f)f.remove();else{const i=document.createElement('iframe');i.title='Peta Google Maps';i.loading='lazy';i.src='https://www.google.com/maps?q='+b.dataset.q+'&output=embed';li.append(i)}
+ b.textContent=f?'Lihat peta':'Tutup peta';b.setAttribute('aria-expanded',String(!f))});
+let s='';try{s=localStorage.getItem('kec')||''}catch(e){}
+show(by[s]?s:'');
+// Tambah, ubah atau hapus gerai lewat Google Sheet ini
+const SHEET='1f-EW7P0zAHJGf_kIOM8bUQUNIOYHwgsWvd3WVpzuX98';
+const names=Object.fromEntries(A.map(a=>[a.n.toLowerCase(),a.n]));
+window.geraiMasuk=r=>{
+ if(!r||r.status!=='ok'||!r.table){console.warn('Sheet tidak bisa dibaca, memakai daftar cadangan');return}
+ G=r.table.rows.map(w=>[0,1,2,3].map(i=>{const c=(w.c||[])[i];return c&&c.v!=null?String(c.v).trim():''})).map(g=>[g[0],g[1],names[g[2].toLowerCase()]||'',g[3]]).filter(g=>g[0]&&g[2]);
+ A.forEach(a=>{a.g=G.filter(g=>g[2]===a.n)});draw();show($('kec').value)};
+const sc=document.createElement('script');
+sc.src=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=responseHandler:geraiMasuk&headers=1&sheet=Gerai&range=A:D&_=${Date.now()}`;
+sc.onerror=()=>console.warn('Sheet tidak bisa dibuka, memakai daftar cadangan');
+document.head.append(sc);
+}</script></body></html>
