@@ -110,7 +110,12 @@ $('kec').insertAdjacentHTML('beforeend',Object.entries(K).map(([k,o])=>`<optgrou
 const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return 6371*Math.hypot(x,y)};
 const fmt=d=>d<1?Math.max(50,Math.round(d*20)*50)+' m':d.toLocaleString('id-ID',{maximumFractionDigits:1})+' km';
 const inJkt=p=>p&&p[0]<-5.9&&p[0]>-6.5&&p[1]>106.5&&p[1]<107.2;
-const baca=s=>{const m=String(s||'').match(/(-?\d+\.\d+)\s*[,; ]\s*(-?\d+\.\d+)/);const p=m&&[+m[1],+m[2]];return inJkt(p)?p:null};
+// Menerima "lat, lng" atau link Google Maps lengkap. Pin (!3d!4d) didahulukan, @lat,lng hanya tengah layar
+const urai=s=>{s=String(s||'').trim();try{return decodeURIComponent(s)}catch(e){return s}};
+const baca=s=>{const t=urai(s);for(const r of [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g,/[?&](?:q|query|ll|destination|daddr)=(?:loc:)?(-?\d+\.\d+)[,\s+]+(-?\d+\.\d+)/g,/@(-?\d+\.\d+),(-?\d+\.\d+)/g,/^(-?\d+\.\d+)\s*[,; ]\s*(-?\d+\.\d+)$/g]){const m=[...t.matchAll(r)].pop(),p=m&&[+m[1],+m[2]];if(inJkt(p))return p}return null};
+const isLink=s=>/^https?:\/\//i.test(String(s||'').trim());
+const namaLink=s=>{const m=String(s||'').match(/\/maps\/place\/([^/@?]+)/);return m?urai(m[1].replace(/\+/g,' ')):''};
+const baris=r=>{const l=r.find(isLink)||'',v=r.map(c=>isLink(c)?'':String(c||'').trim());return{n:v[0]||namaLink(l),a:v[1],k:low[v[2].toLowerCase()]||'',p:baca(v[3])||baca(l)}};
 
 const map=L.map('map',{scrollWheelZoom:true}).setView([-6.21,106.84],11);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
@@ -163,7 +168,7 @@ const cari=async g=>{const q=g.a.replace(/\b(RT|RW)[.\s]*\d+(\s*\/\s*(RW)?[.\s]*
  return null};
 let jalan=0;
 const muat=async rows=>{const run=++jalan;
- G=rows.map(r=>({n:r[0],a:r[1],k:low[String(r[2]).toLowerCase()]||'',p:baca(r[3])})).filter(g=>g.n&&(g.k||g.p));
+ G=rows.map(baris).filter(g=>g.n&&(g.k||g.p));
  const kosong=G.filter(g=>!g.p);kosong.forEach(g=>{g.p=C[g.k];g.kira=true});pasang();daftar();
  for(const g of kosong){const p=await cari(g);if(run!==jalan)return;if(p){g.p=p;g.m.setLatLng&&grup.removeLayer(g.m);g.m.setLatLng(p);grup.addLayer(g.m);daftar()}}};
 let beres=false;const cadangan=()=>{if(!beres){beres=true;console.warn('Sheet tidak bisa dibuka, memakai daftar cadangan');muat(CADANGAN)}};
