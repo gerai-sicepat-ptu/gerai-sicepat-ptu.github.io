@@ -124,7 +124,8 @@ const baca=s=>{const t=urai(s);for(const r of [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/g
 const isLink=s=>/^https?:\/\//i.test(String(s||'').trim());
 const namaLink=s=>{const m=String(s||'').match(/\/maps\/place\/([^/@?]+)/);return m?urai(m[1].replace(/\+/g,' ')):''};
 const baris=r=>{const l=r.find(isLink)||'',v=r.map(c=>isLink(c)?'':String(c||'').trim()),p=baca(v[3])||baca(l);return{n:v[0]||namaLink(l),a:v[1],k:kecDari(v[2],v[1],p),p}};
-const DAFTAR='<a class="reg" href="https://ptu.perisaiku.id/" target="_blank" rel="noopener">Mendaftar di gerai ini</a>';
+// Tombol daftar membuka WhatsApp dengan pesan berisi nama gerai yang dipilih
+const WA='6282235351635',DAFTAR=g=>`<a class="reg" href="https://wa.me/${WA}?text=${encodeURIComponent('gerai terdekat '+g.n).replace(/'/g,'%27')}" target="_blank" rel="noopener">Mendaftar di gerai ini</a>`;
 
 // Batas luar Jabodetabek (OpenStreetMap, disederhanakan), tanpa Kepulauan Seribu. Di luar garis ini peta ditutup
 const garisBatas=t=>t.split(' ').map(x=>{const [a,b]=x.split(',');return [-6-a/1e4,106+b/1e4]});
@@ -143,14 +144,14 @@ const grup=L.markerClusterGroup({maxClusterRadius:46,showCoverageOnHover:false,i
 const tepi=()=>map.getSize().x<420?[26,40]:[50,50];
 let G=[],me=null,asal='',titik=null,garis=null,semua=false,pilih=null;
 
-const isi=g=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(g.n)}</b><br>${esc([g.a,g.k].filter(Boolean).join(', '))}${g.kira?'<br><i>Posisi titik masih perkiraan</i>':''}<br><button class="go" type="button">Lihat rute</button>${DAFTAR}`;d.querySelector('button').onclick=()=>rute(g);return d};
+const isi=g=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(g.n)}</b><br>${esc([g.a,g.k].filter(Boolean).join(', '))}${g.kira?'<br><i>Posisi titik masih perkiraan</i>':''}<br><button class="go" type="button">Lihat rute</button>${DAFTAR(g)}`;d.querySelector('button').onclick=()=>rute(g);return d};
 const pasang=()=>{grup.clearLayers();G.forEach(g=>{g.m=L.marker(g.p,{icon:pin,title:g.n,alt:g.n}).bindPopup(()=>isi(g),{maxWidth:Math.min(260,map.getSize().x-50),minWidth:110});g.m.on('click',()=>{pilih=g;tandai()});grup.addLayer(g.m)})};
 const tandai=()=>document.querySelectorAll('#out li').forEach(l=>l.classList.toggle('on',G[l.dataset.i]===pilih));
 const msg=t=>{$('msg').textContent=t||''};
 const daftar=()=>{
  const L2=G.map((g,i)=>({g,i,d:me?km(me,g.p):0}));if(me)L2.sort((a,b)=>a.d-b.d);
  const T=me&&!semua?L2.slice(0,5):L2,old=$('msg')?$('msg').textContent:'';
- $('out').innerHTML=`<h2>${me?'Gerai terdekat '+esc(asal):G.length+' gerai di Jabodetabek'}</h2><p class="sub">${me?'Jarak garis lurus. Tekan “Lihat rute” untuk jarak lewat jalan.':'Pakai lokasi Anda, pilih kecamatan, atau ketuk peta di posisi Anda.'}</p><p id="msg" role="status"></p><ul>${T.map(({g,i,d})=>`<li data-i="${i}">${me?`<em>${fmt(d)}</em>`:''}<b>${esc(g.n)}</b><span>${esc([g.a,g.k].filter(Boolean).join(', '))}</span><div><button type="button" data-x="peta">Lihat di peta</button><button class="go" type="button" data-x="rute">Lihat rute</button>${DAFTAR}</div></li>`).join('')}</ul>${me&&!semua&&G.length>5?'<button id="all" type="button">Tampilkan semua gerai</button>':''}`;
+ $('out').innerHTML=`<h2>${me?'Gerai terdekat '+esc(asal):G.length+' gerai di Jabodetabek'}</h2><p class="sub">${me?'Jarak garis lurus. Tekan “Lihat rute” untuk jarak lewat jalan.':'Pakai lokasi Anda, pilih kecamatan, atau ketuk peta di posisi Anda.'}</p><p id="msg" role="status"></p><ul>${T.map(({g,i,d})=>`<li data-i="${i}">${me?`<em>${fmt(d)}</em>`:''}<b>${esc(g.n)}</b><span>${esc([g.a,g.k].filter(Boolean).join(', '))}</span><div><button type="button" data-x="peta">Lihat di peta</button><button class="go" type="button" data-x="rute">Lihat rute</button>${DAFTAR(g)}</div></li>`).join('')}</ul>${me&&!semua&&G.length>5?'<button id="all" type="button">Tampilkan semua gerai</button>':''}`;
  msg(old);tandai();if($('all'))$('all').onclick=()=>{semua=true;daftar()};return L2};
 const hapusRute=()=>{if(garis){garis.remove();garis=null}};
 const posisi=(p,teks)=>{me=p;asal=teks;semua=false;pilih=null;hapusRute();map.closePopup();
